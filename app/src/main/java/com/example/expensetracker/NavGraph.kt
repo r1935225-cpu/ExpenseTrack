@@ -6,18 +6,16 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 
 @Composable
-fun NavGraph(expenseViewModel: ExpenseViewModel) {  //received from Activity
+fun NavGraph(expenseViewModel: ExpenseViewModel) {
     val navController = rememberNavController()
 
-    NavHost(
-        navController = navController,
-        startDestination = "home"
-    ) {
+    NavHost(navController = navController, startDestination = "home") {
         composable("home") {
             HomeScreen(
                 viewModel = expenseViewModel,
                 onAddClick = { navController.navigate("add_expense") },
-                onProfileClick = { navController.navigate("profile") }
+                onProfileClick = { navController.navigate("profile") },
+                onStatsClick = { navController.navigate("statistics") }
             )
         }
         composable("add_expense") {
@@ -28,6 +26,12 @@ fun NavGraph(expenseViewModel: ExpenseViewModel) {  //received from Activity
         }
         composable("profile") {
             ProfileScreen(
+                viewModel = expenseViewModel,
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+        composable("statistics") {
+            StatisticsScreen(
                 viewModel = expenseViewModel,
                 onBackClick = { navController.popBackStack() }
             )

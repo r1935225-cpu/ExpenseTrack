@@ -1,6 +1,5 @@
 package com.example.expensetracker
 
-import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -12,205 +11,209 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 
 @Composable
 fun ProfileScreen(
     viewModel: ExpenseViewModel,
     onBackClick: () -> Unit = {}
 ) {
-    var nameInput     by remember { mutableStateOf(viewModel.userName) }
-    var balanceInput  by remember { mutableStateOf(viewModel.totalBalance.toString()) }
-    var incomeInput   by remember { mutableStateOf(viewModel.monthlyIncome.toString()) }
-    var budgetInput   by remember { mutableStateOf(viewModel.monthlyBudget.toString()) }
+    var nameInput    by remember { mutableStateOf(viewModel.userName) }
+    var balanceInput by remember { mutableStateOf(viewModel.totalBalance.toString()) }
+    var incomeInput  by remember { mutableStateOf(viewModel.monthlyIncome.toString()) }
+    var budgetInput  by remember { mutableStateOf(viewModel.monthlyBudget.toString()) }
 
     var nameError    by remember { mutableStateOf(false) }
     var balanceError by remember { mutableStateOf(false) }
     var incomeError  by remember { mutableStateOf(false) }
     var budgetError  by remember { mutableStateOf(false) }
 
-    // for showing success snackbar
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
     Scaffold(
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        containerColor = BgDark
     ) { innerPadding ->
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color(0xFFF5F5F5))
+                .background(BgDark)
                 .padding(innerPadding)
         ) {
-            Row(
+            // Header
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Purple)
-                    .padding(20.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .background(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(Color(0xFF4A235A), BgDark)
+                        )
+                    )
+                    .padding(20.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Default.ArrowBack,
-                    contentDescription = "Go back",
-                    tint = Color.White,
-                    modifier = Modifier
-                        .clickable { onBackClick() }
-                        .padding(end = 16.dp)
-                )
-                Text(
-                    text = "My Profile",
-                    color = Color.White,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color.White.copy(alpha = 0.1f))
+                            .clickable { onBackClick() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = "Back",
+                            tint = TextLight,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(14.dp))
+                    Text(
+                        text = "My Profile 👤",
+                        color = TextLight,
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
 
+            // Avatar
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 24.dp),
+                    .padding(vertical = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-
                 Box(
                     modifier = Modifier
-                        .size(80.dp)
-                        .background(Purple, shape = RoundedCornerShape(40.dp)),
+                        .size(84.dp)
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(
+                            brush = Brush.linearGradient(
+                                colors = listOf(AccentPurple, AccentBlue)
+                            )
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = nameInput.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
                         color = Color.White,
-                        fontSize = 32.sp,
+                        fontSize = 36.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
                 Text(
                     text = nameInput.ifBlank { "Your Name" },
                     fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = TextLight
                 )
                 Text(
                     text = "Expense Tracker",
                     fontSize = 13.sp,
-                    color = Color.Gray
+                    color = TextMuted
                 )
             }
 
+            // Form
+            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-            ) {
-
-                ProfileField(
+                DarkProfileField(
                     label = "Your Name",
                     value = nameInput,
-                    placeholder = "e.g. Shubham",
+                    placeholder = "e.g. Rahul",
                     isError = nameError,
                     errorMessage = "Name cannot be empty",
                     keyboardType = KeyboardType.Text,
-                    onValueChange = {
-                        nameInput = it
-                        nameError = false
-                    }
+                    onValueChange = { nameInput = it; nameError = false }
                 )
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                ProfileField(
+                Spacer(modifier = Modifier.height(12.dp))
+                DarkProfileField(
                     label = "Current Balance (₹)",
                     value = balanceInput,
-                    placeholder = "e.g. 18350",
+                    placeholder = "e.g. 42580",
                     isError = balanceError,
-                    errorMessage = "Enter a valid balance",
+                    errorMessage = "Enter valid balance",
                     keyboardType = KeyboardType.Number,
-                    onValueChange = {
-                        balanceInput = it
-                        balanceError = false
-                    }
+                    onValueChange = { balanceInput = it; balanceError = false }
                 )
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                ProfileField(
+                Spacer(modifier = Modifier.height(12.dp))
+                DarkProfileField(
                     label = "Monthly Income (₹)",
                     value = incomeInput,
-                    placeholder = "e.g. 20000",
+                    placeholder = "e.g. 68000",
                     isError = incomeError,
-                    errorMessage = "Enter a valid income",
+                    errorMessage = "Enter valid income",
                     keyboardType = KeyboardType.Number,
-                    onValueChange = {
-                        incomeInput = it
-                        incomeError = false
-                    }
+                    onValueChange = { incomeInput = it; incomeError = false }
                 )
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                ProfileField(
+                Spacer(modifier = Modifier.height(12.dp))
+                DarkProfileField(
                     label = "Monthly Budget (₹)",
                     value = budgetInput,
-                    placeholder = "e.g. 15000",
+                    placeholder = "e.g. 40000",
                     isError = budgetError,
-                    errorMessage = "Enter a valid budget",
+                    errorMessage = "Enter valid budget",
                     keyboardType = KeyboardType.Number,
-                    onValueChange = {
-                        budgetInput = it
-                        budgetError = false
-                    }
+                    onValueChange = { budgetInput = it; budgetError = false }
                 )
 
-                Spacer(modifier = Modifier.height(28.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
-                Button(
-                    onClick = {
-                        // validate all fields
-                        nameError    = nameInput.isBlank()
-                        balanceError = balanceInput.toIntOrNull() == null
-                        incomeError  = incomeInput.toIntOrNull() == null
-                        budgetError  = budgetInput.toIntOrNull() == null
-
-                        // only save if no errors
-                        if (!nameError && !balanceError && !incomeError && !budgetError) {
-                            viewModel.updateProfile(
-                                name    = nameInput,
-                                balance = balanceInput.toInt(),
-                                income  = incomeInput.toInt(),
-                                budget  = budgetInput.toInt()
-                            )
-                            scope.launch {
-                                snackbarHostState.showSnackbar("Profile saved!")
-                            }
-                            onBackClick()
-                        }
-                    },
+                // Save Button
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Purple)
+                        .height(52.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(
+                            brush = Brush.linearGradient(
+                                colors = listOf(AccentPurple, AccentTeal)
+                            )
+                        )
+                        .clickable {
+                            nameError    = nameInput.isBlank()
+                            balanceError = balanceInput.toIntOrNull() == null
+                            incomeError  = incomeInput.toIntOrNull() == null
+                            budgetError  = budgetInput.toIntOrNull() == null
+                            if (!nameError && !balanceError && !incomeError && !budgetError) {
+                                viewModel.updateProfile(
+                                    nameInput,
+                                    balanceInput.toInt(),
+                                    incomeInput.toInt(),
+                                    budgetInput.toInt()
+                                )
+                                scope.launch {
+                                    snackbarHostState.showSnackbar("Profile saved! ✅")
+                                }
+                                onBackClick()
+                            }
+                        },
+                    contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = "Save Profile",
                         fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
                     )
                 }
             }
         }
     }
 }
+
 @Composable
-fun ProfileField(
+fun DarkProfileField(
     label: String,
     value: String,
     placeholder: String,
@@ -219,27 +222,25 @@ fun ProfileField(
     keyboardType: KeyboardType,
     onValueChange: (String) -> Unit
 ) {
-    Text(text = label, fontSize = 13.sp, color = Color.Gray)
+    Text(text = label, fontSize = 13.sp, color = TextMuted)
     Spacer(modifier = Modifier.height(6.dp))
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        placeholder = { Text(placeholder) },
+        placeholder = { Text(placeholder, color = TextMuted) },
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         isError = isError,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType)
-    )
-    if (isError) {
-        Text(
-            text = errorMessage,
-            color = Color.Red,
-            fontSize = 11.sp
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = AccentPurple,
+            unfocusedBorderColor = Color.White.copy(alpha = 0.2f),
+            focusedTextColor = TextLight,
+            unfocusedTextColor = TextLight,
+            cursorColor = AccentPurple,
+            focusedContainerColor = CardPurple,
+            unfocusedContainerColor = CardPurple
         )
-    }
-}
-
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun ProfileScreenPreview() {
+    )
+    if (isError) Text(text = errorMessage, color = AccentRed, fontSize = 11.sp)
 }
