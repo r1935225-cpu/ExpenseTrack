@@ -11,6 +11,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import java.text.SimpleDateFormat
+import java.util.*
 
 data class Expense(
     val emoji: String,
@@ -23,19 +25,21 @@ data class Expense(
 
 class ExpenseViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val prefs = application.getSharedPreferences(
-        "expense_tracker_prefs",
-        Context.MODE_PRIVATE
-    )
+    private val prefs = application.getSharedPreferences("expense_tracker_prefs", Context.MODE_PRIVATE)
+    private val gson  = Gson()
 
-    private val gson = Gson()
-
-    var userName      by mutableStateOf(prefs.getString("user_name", "Rahul") ?: "Rahul")
-    var totalBalance  by mutableStateOf(prefs.getInt("total_balance", 42580))
-    var monthlyIncome by mutableStateOf(prefs.getInt("monthly_income", 68000))
-    var monthlyBudget by mutableStateOf(prefs.getInt("monthly_budget", 40000))
+    var userName      by mutableStateOf(prefs.getString("user_name",    "Shubham") ?: "Shubham")
+    var totalBalance  by mutableStateOf(prefs.getInt("total_balance",   42580))
+    var monthlyIncome by mutableStateOf(prefs.getInt("monthly_income",  68000))
+    var monthlyBudget by mutableStateOf(prefs.getInt("monthly_budget",  40000))
 
     val expenses = mutableStateListOf<Expense>()
+
+    // returns current date like "29 May, 02:30 PM"
+    private fun getCurrentDate(): String {
+        val sdf = SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault())
+        return sdf.format(Date())
+    }
 
     init {
         val json = prefs.getString("expenses_list", null)
@@ -44,28 +48,23 @@ class ExpenseViewModel(application: Application) : AndroidViewModel(application)
                 val type = object : TypeToken<List<Expense>>() {}.type
                 val saved: List<Expense> = gson.fromJson(json, type)
                 expenses.addAll(saved)
-            } catch (e: Exception) {
-                loadDefaults()
-            }
-        } else {
-            loadDefaults()
-        }
+            } catch (e: Exception) { loadDefaults() }
+        } else { loadDefaults() }
     }
 
     private fun loadDefaults() {
         expenses.addAll(listOf(
-            Expense("🍕", "Swiggy Order",     "- ₹349",    "Today, 1:30 PM",   "Food",  false),
-            Expense("💼", "Salary Credit",    "+ ₹68,000", "May 1, 9:00 AM",   "Other", true),
-            Expense("⚡", "Electricity Bill", "- ₹1,240",  "Apr 30, 11:00 AM", "Other", false)
+            Expense("🍕", "Swiggy Order",     "- ₹349",    "29 May, 01:30 PM", "Food",     false),
+            Expense("💼", "Salary Credit",    "+ ₹68,000", "01 May, 09:00 AM", "Income",   true),
+            Expense("⚡", "Electricity Bill", "- ₹1,240",  "30 Apr, 11:00 AM", "Bills",    false),
+            Expense("🛍️", "Amazon Shopping",  "- ₹2,100",  "28 Apr, 03:00 PM", "Shopping", false)
         ))
         saveExpensesToPrefs()
     }
 
     fun updateProfile(name: String, balance: Int, income: Int, budget: Int) {
-        userName      = name
-        totalBalance  = balance
-        monthlyIncome = income
-        monthlyBudget = budget
+        userName = name; totalBalance = balance
+        monthlyIncome = income; monthlyBudget = budget
         prefs.edit()
             .putString("user_name",     name)
             .putInt("total_balance",    balance)
@@ -75,28 +74,44 @@ class ExpenseViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun addExpense(title: String, amount: String, category: String, note: String) {
-        val amountInt = amount.toIntOrNull() ?: 0
-        totalBalance -= amountInt
+        val amt = amount.toIntOrNull() ?: 0
+        totalBalance -= amt
         prefs.edit().putInt("total_balance", totalBalance).apply()
-
         expenses.add(0, Expense(
             emoji    = getCategoryEmoji(category),
             title    = title,
             amount   = "- ₹$amount",
-            date     = "Just now",
+            date     = getCurrentDate(),
             category = category,
             isCredit = false
         ))
         saveExpensesToPrefs()
     }
 
+    // new — add income/money
+    fun addIncome(title: String, amount: String) {
+        val amt = amount.toIntOrNull() ?: 0
+        totalBalance  += amt
+        monthlyIncome += amt
+        prefs.edit()
+            .putInt("total_balance",   totalBalance)
+            .putInt("monthly_income",  monthlyIncome)
+            .apply()
+        expenses.add(0, Expense(
+            emoji    = "💰",
+            title    = title,
+            amount   = "+ ₹$amount",
+            date     = getCurrentDate(),
+            category = "Income",
+            isCredit = true
+        ))
+        saveExpensesToPrefs()
+    }
+
     fun deleteExpense(expense: Expense) {
         if (!expense.isCredit) {
-            val amountInt = expense.amount
-                .replace("- ₹", "")
-                .replace(",", "")
-                .toIntOrNull() ?: 0
-            totalBalance += amountInt
+            val amt = expense.amount.replace("- ₹","").replace(",","").toIntOrNull() ?: 0
+            totalBalance += amt
             prefs.edit().putInt("total_balance", totalBalance).apply()
         }
         expenses.remove(expense)
@@ -104,9 +119,7 @@ class ExpenseViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun saveExpensesToPrefs() {
-        prefs.edit()
-            .putString("expenses_list", gson.toJson(expenses.toList()))
-            .apply()
+        prefs.edit().putString("expenses_list", gson.toJson(expenses.toList())).apply()
     }
 
     private fun getCategoryEmoji(category: String) = when (category) {
@@ -115,6 +128,7 @@ class ExpenseViewModel(application: Application) : AndroidViewModel(application)
         "Shopping" -> "🛍️"
         "Health"   -> "💊"
         "Fun"      -> "🎬"
+        "Bills"    -> "⚡"
         else       -> "💸"
     }
 

@@ -1,8 +1,8 @@
 package com.example.expensetracker
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -33,165 +33,124 @@ fun AddExpenseScreen(
     var amountError      by remember { mutableStateOf(false) }
     var titleError       by remember { mutableStateOf(false) }
 
-    val categories = listOf("🍕 Food", "🚌 Travel", "🛍️ Shopping", "💊 Health", "🎬 Fun")
+    val categories = listOf("🍕 Food","🚌 Travel","🛍️ Shopping","💊 Health","🎬 Fun","⚡ Bills")
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        containerColor = BgDark
+        containerColor = Cream
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BgDark)
+                .background(Cream)
                 .padding(innerPadding)
         ) {
             // Header
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(Color(0xFF4A235A), BgDark)
-                        )
-                    )
+                    .background(NavyDark)
                     .padding(20.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Color.White.copy(alpha = 0.1f))
-                            .clickable { onBackClick() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Back",
-                            tint = TextLight,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(14.dp))
-                    Text(
-                        text = "Add Expense ➕",
-                        color = TextLight,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold
+                    Icon(
+                        imageVector = Icons.Default.ArrowBack,
+                        contentDescription = "Back",
+                        tint = GoldLight,
+                        modifier = Modifier.clickable { onBackClick() }.padding(end = 16.dp)
                     )
+                    Text("Add Expense", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 }
             }
 
-            Column(modifier = Modifier.padding(16.dp)) {
+            Column(modifier = Modifier.padding(20.dp)) {
 
-                // Amount Field
-                Text(text = "Amount (₹)", fontSize = 13.sp, color = TextMuted)
-                Spacer(modifier = Modifier.height(6.dp))
+                // Amount
+                Text("Amount (₹)", fontSize = 13.sp, color = TextSecondary)
+                Spacer(Modifier.height(6.dp))
                 OutlinedTextField(
                     value = amount,
                     onValueChange = { amount = it; amountError = false },
-                    placeholder = { Text("e.g. 349", color = TextMuted) },
+                    placeholder = { Text("e.g. 349", color = TextSecondary.copy(0.5f)) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     isError = amountError,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = AccentPurple,
-                        unfocusedBorderColor = Color.White.copy(alpha = 0.2f),
-                        focusedTextColor = TextLight,
-                        unfocusedTextColor = TextLight,
-                        cursorColor = AccentPurple,
-                        focusedContainerColor = CardPurple,
-                        unfocusedContainerColor = CardPurple
+                        focusedBorderColor = Gold, unfocusedBorderColor = DividerTan,
+                        focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary,
+                        cursorColor = Gold, focusedContainerColor = CardBg, unfocusedContainerColor = CardBg
                     )
                 )
-                if (amountError) Text("Please enter an amount", color = AccentRed, fontSize = 11.sp)
+                if (amountError) Text("Please enter amount", color = Burgundy, fontSize = 11.sp)
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(Modifier.height(14.dp))
 
-                // Title Field
-                Text(text = "Title", fontSize = 13.sp, color = TextMuted)
-                Spacer(modifier = Modifier.height(6.dp))
+                // Title
+                Text("Title", fontSize = 13.sp, color = TextSecondary)
+                Spacer(Modifier.height(6.dp))
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it; titleError = false },
-                    placeholder = { Text("e.g. Zomato Order", color = TextMuted) },
+                    placeholder = { Text("e.g. Zomato Order", color = TextSecondary.copy(0.5f)) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     isError = titleError,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = AccentPurple,
-                        unfocusedBorderColor = Color.White.copy(alpha = 0.2f),
-                        focusedTextColor = TextLight,
-                        unfocusedTextColor = TextLight,
-                        cursorColor = AccentPurple,
-                        focusedContainerColor = CardPurple,
-                        unfocusedContainerColor = CardPurple
+                        focusedBorderColor = Gold, unfocusedBorderColor = DividerTan,
+                        focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary,
+                        cursorColor = Gold, focusedContainerColor = CardBg, unfocusedContainerColor = CardBg
                     )
                 )
-                if (titleError) Text("Please enter a title", color = AccentRed, fontSize = 11.sp)
+                if (titleError) Text("Please enter title", color = Burgundy, fontSize = 11.sp)
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(Modifier.height(14.dp))
 
-                // Category
-                Text(text = "Category", fontSize = 13.sp, color = TextMuted)
-                Spacer(modifier = Modifier.height(8.dp))
+                // Category chips
+                Text("Category", fontSize = 13.sp, color = TextSecondary)
+                Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     categories.take(3).forEach { cat ->
-                        CategoryChip(
-                            label      = cat,
-                            isSelected = selectedCategory == cat.drop(3),
-                            onClick    = { selectedCategory = cat.drop(3) }
-                        )
+                        OldMoneyChip(label = cat, isSelected = selectedCategory == cat.drop(3)) { selectedCategory = cat.drop(3) }
                     }
                 }
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     categories.drop(3).forEach { cat ->
-                        CategoryChip(
-                            label      = cat,
-                            isSelected = selectedCategory == cat.drop(3),
-                            onClick    = { selectedCategory = cat.drop(3) }
-                        )
+                        OldMoneyChip(label = cat, isSelected = selectedCategory == cat.drop(3)) { selectedCategory = cat.drop(3) }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(Modifier.height(14.dp))
 
-                // Note Field
-                Text(text = "Note (optional)", fontSize = 13.sp, color = TextMuted)
-                Spacer(modifier = Modifier.height(6.dp))
+                // Note
+                Text("Note (optional)", fontSize = 13.sp, color = TextSecondary)
+                Spacer(Modifier.height(6.dp))
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
-                    placeholder = { Text("e.g. Dinner with friends", color = TextMuted) },
+                    placeholder = { Text("e.g. Dinner with friends", color = TextSecondary.copy(0.5f)) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = AccentPurple,
-                        unfocusedBorderColor = Color.White.copy(alpha = 0.2f),
-                        focusedTextColor = TextLight,
-                        unfocusedTextColor = TextLight,
-                        cursorColor = AccentPurple,
-                        focusedContainerColor = CardPurple,
-                        unfocusedContainerColor = CardPurple
+                        focusedBorderColor = Gold, unfocusedBorderColor = DividerTan,
+                        focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary,
+                        cursorColor = Gold, focusedContainerColor = CardBg, unfocusedContainerColor = CardBg
                     )
                 )
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(Modifier.height(28.dp))
 
-                // Save Button
+                // Save button
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp)
                         .clip(RoundedCornerShape(14.dp))
                         .background(
-                            brush = Brush.linearGradient(
-                                colors = listOf(AccentPurple, Color(0xFF3498DB))
-                            )
+                            brush = Brush.linearGradient(colors = listOf(NavyDark, NavyMedium))
                         )
                         .clickable {
                             amountError = amount.isBlank()
@@ -205,12 +164,7 @@ fun AddExpenseScreen(
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = "Save Expense",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
+                    Text("Save Expense", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = GoldLight)
                 }
             }
         }
@@ -218,23 +172,15 @@ fun AddExpenseScreen(
 }
 
 @Composable
-fun CategoryChip(label: String, isSelected: Boolean, onClick: () -> Unit) {
+fun OldMoneyChip(label: String, isSelected: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .clickable { onClick() }
             .clip(RoundedCornerShape(20.dp))
-            .background(if (isSelected) AccentPurple else CardPurple)
-            .border(
-                width = 1.dp,
-                color = if (isSelected) AccentPurple else Color.White.copy(alpha = 0.2f),
-                shape = RoundedCornerShape(20.dp)
-            )
+            .background(if (isSelected) NavyDark else CardBg)
+            .border(1.dp, if (isSelected) NavyDark else DividerTan, RoundedCornerShape(20.dp))
             .padding(horizontal = 14.dp, vertical = 8.dp)
     ) {
-        Text(
-            text  = label,
-            fontSize = 13.sp,
-            color = if (isSelected) Color.White else TextMuted
-        )
+        Text(text = label, fontSize = 13.sp, color = if (isSelected) GoldLight else TextSecondary)
     }
 }

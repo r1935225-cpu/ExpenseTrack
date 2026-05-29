@@ -9,30 +9,29 @@ import androidx.navigation.compose.rememberNavController
 fun NavGraph(expenseViewModel: ExpenseViewModel) {
     val navController = rememberNavController()
 
-    NavHost(navController = navController, startDestination = "home") {
-        composable("home") {
-            HomeScreen(
-                viewModel = expenseViewModel,
-                onAddClick = { navController.navigate("add_expense") },
-                onProfileClick = { navController.navigate("profile") },
-                onStatsClick = { navController.navigate("statistics") }
+    NavHost(navController = navController, startDestination = "main") {
+
+        // main = bottom nav screen (Home, Transaction, Analytics, Account)
+        composable("main") {
+            MainScreen(
+                expenseViewModel  = expenseViewModel,
+                onAddExpenseClick = { navController.navigate("add_expense") },
+                onAddMoneyClick   = { navController.navigate("add_money") }
             )
         }
+
+        // add expense full screen
         composable("add_expense") {
             AddExpenseScreen(
-                viewModel = expenseViewModel,
+                viewModel   = expenseViewModel,
                 onBackClick = { navController.popBackStack() }
             )
         }
-        composable("profile") {
-            ProfileScreen(
-                viewModel = expenseViewModel,
-                onBackClick = { navController.popBackStack() }
-            )
-        }
-        composable("statistics") {
-            StatisticsScreen(
-                viewModel = expenseViewModel,
+
+        // add money full screen
+        composable("add_money") {
+            AddMoneyScreen(
+                viewModel   = expenseViewModel,
                 onBackClick = { navController.popBackStack() }
             )
         }
