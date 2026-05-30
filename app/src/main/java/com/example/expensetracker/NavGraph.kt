@@ -9,9 +9,25 @@ import androidx.navigation.compose.rememberNavController
 fun NavGraph(expenseViewModel: ExpenseViewModel) {
     val navController = rememberNavController()
 
-    NavHost(navController = navController, startDestination = "main") {
 
-        // main = bottom nav screen (Home, Transaction, Analytics, Account)
+    val startDestination = if (expenseViewModel.isFirstLaunch) "onboarding" else "main"
+
+    NavHost(navController = navController, startDestination = startDestination) {
+
+
+        composable("onboarding") {
+            OnboardingScreen(
+                viewModel  = expenseViewModel,
+                onComplete = {
+                    navController.navigate("main") {
+
+                        popUpTo("onboarding") { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        // main — bottom nav screen
         composable("main") {
             MainScreen(
                 expenseViewModel  = expenseViewModel,
@@ -20,7 +36,6 @@ fun NavGraph(expenseViewModel: ExpenseViewModel) {
             )
         }
 
-        // add expense full screen
         composable("add_expense") {
             AddExpenseScreen(
                 viewModel   = expenseViewModel,
@@ -28,7 +43,6 @@ fun NavGraph(expenseViewModel: ExpenseViewModel) {
             )
         }
 
-        // add money full screen
         composable("add_money") {
             AddMoneyScreen(
                 viewModel   = expenseViewModel,

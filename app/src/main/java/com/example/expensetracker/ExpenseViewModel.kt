@@ -23,58 +23,87 @@ data class Expense(
     val isCredit: Boolean = false
 )
 
+data class SavingsGoal(
+    val id: String        = System.currentTimeMillis().toString(),
+    val title: String     = "",
+    val emoji: String     = "🎯",
+    val targetAmount: Int = 0,
+    val savedAmount: Int  = 0
+)
+
 class ExpenseViewModel(application: Application) : AndroidViewModel(application) {
 
     private val prefs = application.getSharedPreferences("expense_tracker_prefs", Context.MODE_PRIVATE)
     private val gson  = Gson()
 
-    var userName      by mutableStateOf(prefs.getString("user_name",    "Shubham") ?: "Shubham")
-    var totalBalance  by mutableStateOf(prefs.getInt("total_balance",   42580))
-    var monthlyIncome by mutableStateOf(prefs.getInt("monthly_income",  68000))
-    var monthlyBudget by mutableStateOf(prefs.getInt("monthly_budget",  40000))
+    // first launch check — true = onboarding screen dikhao
+    var isFirstLaunch by mutableStateOf(prefs.getBoolean("is_first_launch", true))
+
+    var userName      by mutableStateOf(prefs.getString("user_name",    "") ?: "")
+    var totalBalance  by mutableStateOf(prefs.getInt("total_balance",   0))
+    var monthlyIncome by mutableStateOf(prefs.getInt("monthly_income",  0))
+    var monthlyBudget by mutableStateOf(prefs.getInt("monthly_budget",  0))
 
     val expenses = mutableStateListOf<Expense>()
+    val goals    = mutableStateListOf<SavingsGoal>()
 
-    // returns current date like "29 May, 02:30 PM"
     private fun getCurrentDate(): String {
         val sdf = SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault())
         return sdf.format(Date())
     }
 
     init {
+        // load expenses
         val json = prefs.getString("expenses_list", null)
         if (json != null) {
             try {
                 val type = object : TypeToken<List<Expense>>() {}.type
-                val saved: List<Expense> = gson.fromJson(json, type)
-                expenses.addAll(saved)
-            } catch (e: Exception) { loadDefaults() }
-        } else { loadDefaults() }
+                expenses.addAll(gson.fromJson<List<Expense>>(json, type))
+            } catch (e: Exception) { }
+        }
+
+        // load goals
+        val goalsJson = prefs.getString("goals_list", null)
+        if (goalsJson != null) {
+            try {
+                val type = object : TypeToken<List<SavingsGoal>>() {}.type
+                goals.addAll(gson.fromJson<List<SavingsGoal>>(goalsJson, type))
+            } catch (e: Exception) { }
+        }
     }
 
-    private fun loadDefaults() {
-        expenses.addAll(listOf(
-            Expense("🍕", "Swiggy Order",     "- ₹349",    "29 May, 01:30 PM", "Food",     false),
-            Expense("💼", "Salary Credit",    "+ ₹68,000", "01 May, 09:00 AM", "Income",   true),
-            Expense("⚡", "Electricity Bill", "- ₹1,240",  "30 Apr, 11:00 AM", "Bills",    false),
-            Expense("🛍️", "Amazon Shopping",  "- ₹2,100",  "28 Apr, 03:00 PM", "Shopping", false)
-        ))
-        saveExpensesToPrefs()
+    // called when user finishes onboarding
+    fun completeOnboarding(name: String, balance: Int, income: Int, budget: Int) {
+        userName      = name
+        totalBalance  = balance
+        monthlyIncome = income
+        monthlyBudget = budget
+        isFirstLaunch = false
+        prefs.edit()
+            .putString("user_name",       name)
+            .putInt("total_balance",      balance)
+            .putInt("monthly_income",     income)
+            .putInt("monthly_budget",     budget)
+            .putBoolean("is_first_launch", false)
+            .apply()
     }
 
     fun updateProfile(name: String, balance: Int, income: Int, budget: Int) {
-        userName = name; totalBalance = balance
-        monthlyIncome = income; monthlyBudget = budget
+        userName      = name
+        totalBalance  = balance
+        monthlyIncome = income
+        monthlyBudget = budget
         prefs.edit()
-            .putString("user_name",     name)
-            .putInt("total_balance",    balance)
-            .putInt("monthly_income",   income)
-            .putInt("monthly_budget",   budget)
+            .putString("user_name",    name)
+            .putInt("total_balance",   balance)
+            .putInt("monthly_income",  income)
+            .putInt("monthly_budget",  budget)
             .apply()
     }
 
     fun addExpense(title: String, amount: String, category: String, note: String) {
         val amt = amount.toIntOrNull() ?: 0
+        // balance automatically updates — screen redraws because mutableStateOf
         totalBalance -= amt
         prefs.edit().putInt("total_balance", totalBalance).apply()
         expenses.add(0, Expense(
@@ -88,14 +117,13 @@ class ExpenseViewModel(application: Application) : AndroidViewModel(application)
         saveExpensesToPrefs()
     }
 
-    // new — add income/money
     fun addIncome(title: String, amount: String) {
         val amt = amount.toIntOrNull() ?: 0
         totalBalance  += amt
         monthlyIncome += amt
         prefs.edit()
-            .putInt("total_balance",   totalBalance)
-            .putInt("monthly_income",  monthlyIncome)
+            .putInt("total_balance",  totalBalance)
+            .putInt("monthly_income", monthlyIncome)
             .apply()
         expenses.add(0, Expense(
             emoji    = "💰",
@@ -116,6 +144,47 @@ class ExpenseViewModel(application: Application) : AndroidViewModel(application)
         }
         expenses.remove(expense)
         saveExpensesToPrefs()
+    }
+
+    // ── Goals Functions ────────────────────────────────────────────────────────
+    fun addGoal(title: String, emoji: String, targetAmount: Int) {
+        goals.add(SavingsGoal(
+            id           = System.currentTimeMillis().toString(),
+            title        = title,
+            emoji        = emoji,
+            targetAmount = targetAmount,
+            savedAmount  = 0
+        ))
+        saveGoalsToPrefs()
+    }
+
+    fun addMoneyToGoal(goalId: String, amount: Int) {
+        val index = goals.indexOfFirst { it.id == goalId }
+        if (index != -1 && amount > 0) {
+            val goal       = goals[index]
+            val newSaved   = (goal.savedAmount + amount).coerceAtMost(goal.targetAmount)
+            val actualDeducted = newSaved - goal.savedAmount
+            goals[index]   = goal.copy(savedAmount = newSaved)
+            // deduct from balance — you are setting aside money
+            totalBalance  -= actualDeducted
+            prefs.edit().putInt("total_balance", totalBalance).apply()
+            saveGoalsToPrefs()
+        }
+    }
+
+    fun deleteGoal(goalId: String) {
+        val goal = goals.find { it.id == goalId }
+        if (goal != null) {
+            // refund saved amount back to balance
+            totalBalance += goal.savedAmount
+            prefs.edit().putInt("total_balance", totalBalance).apply()
+            goals.removeIf { it.id == goalId }
+            saveGoalsToPrefs()
+        }
+    }
+
+    private fun saveGoalsToPrefs() {
+        prefs.edit().putString("goals_list", gson.toJson(goals.toList())).apply()
     }
 
     private fun saveExpensesToPrefs() {

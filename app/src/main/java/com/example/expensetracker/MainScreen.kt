@@ -32,7 +32,7 @@ fun MainScreen(
             .fillMaxSize()
             .background(Cream)
     ) {
-        // Screen content — padding bottom so it doesnt hide under nav bar
+        // Content area
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -40,30 +40,26 @@ fun MainScreen(
         ) {
             when (selectedTab) {
                 0 -> HomeContent(viewModel = expenseViewModel, onAddMoneyClick = onAddMoneyClick)
-                1 -> TransactionContent(viewModel = expenseViewModel)
+                1 -> GoalsContent(viewModel = expenseViewModel)   // NEW — Goals instead of Transaction
                 2 -> AnalyticsContent(viewModel = expenseViewModel)
                 3 -> AccountContent(viewModel = expenseViewModel)
             }
         }
 
-        // Bottom nav area — 90dp tall box at bottom
-        // White bar occupies bottom 64dp, FAB floats above it
+        // Bottom nav + FAB
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .height(90.dp)
         ) {
-            // White rounded nav bar
+            // Navy nav bar
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .height(64.dp)
-                    .shadow(
-                        elevation = 12.dp,
-                        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
-                    )
+                    .shadow(12.dp, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
                     .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
                     .background(NavyDark)
             ) {
@@ -73,59 +69,23 @@ fun MainScreen(
                         .padding(horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Home
-                    BottomNavItem(
-                        icon = Icons.Default.Home,
-                        label = "Home",
-                        selected = selectedTab == 0,
-                        modifier = Modifier.weight(1f)
-                    ) { selectedTab = 0 }
-
-                    // Transaction
-                    BottomNavItem(
-                        icon = Icons.Default.List,
-                        label = "Transaction",
-                        selected = selectedTab == 1,
-                        modifier = Modifier.weight(1f)
-                    ) { selectedTab = 1 }
-
-                    // Empty space for FAB
-                    Spacer(modifier = Modifier.weight(1f))
-
-                    // Analytics
-                    BottomNavItem(
-                        icon = Icons.Default.BarChart,
-                        label = "Analytics",
-                        selected = selectedTab == 2,
-                        modifier = Modifier.weight(1f)
-                    ) { selectedTab = 2 }
-
-                    // Account
-                    BottomNavItem(
-                        icon = Icons.Default.Person,
-                        label = "Account",
-                        selected = selectedTab == 3,
-                        modifier = Modifier.weight(1f)
-                    ) { selectedTab = 3 }
+                    BottomNavItem(Icons.Default.Home,          "Home",      selectedTab == 0, Modifier.weight(1f)) { selectedTab = 0 }
+                    BottomNavItem(Icons.Default.Star,          "Goals",     selectedTab == 1, Modifier.weight(1f)) { selectedTab = 1 }
+                    Spacer(Modifier.weight(1f)) // FAB space
+                    BottomNavItem(Icons.Default.BarChart,      "Analytics", selectedTab == 2, Modifier.weight(1f)) { selectedTab = 2 }
+                    BottomNavItem(Icons.Default.Person,        "Account",   selectedTab == 3, Modifier.weight(1f)) { selectedTab = 3 }
                 }
             }
 
-            // Center FAB — sits on top of nav bar
+            // Gold FAB
             FloatingActionButton(
-                onClick = onAddExpenseClick,
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .size(58.dp),
-                shape = CircleShape,
+                onClick        = onAddExpenseClick,
+                modifier       = Modifier.align(Alignment.TopCenter).size(58.dp),
+                shape          = CircleShape,
                 containerColor = Gold,
-                elevation = FloatingActionButtonDefaults.elevation(8.dp)
+                elevation      = FloatingActionButtonDefaults.elevation(8.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Add Expense",
-                    tint = NavyDark,
-                    modifier = Modifier.size(28.dp)
-                )
+                Icon(Icons.Default.Add, contentDescription = "Add", tint = NavyDark, modifier = Modifier.size(28.dp))
             }
         }
     }
@@ -148,14 +108,14 @@ fun BottomNavItem(
         Icon(
             imageVector = icon,
             contentDescription = label,
-            tint = if (selected) Gold else Color.White.copy(alpha = 0.5f),
+            tint = if (selected) Gold else Color.White.copy(0.5f),
             modifier = Modifier.size(22.dp)
         )
-        Spacer(modifier = Modifier.height(2.dp))
+        Spacer(Modifier.height(2.dp))
         Text(
             text = label,
             fontSize = 9.sp,
-            color = if (selected) Gold else Color.White.copy(alpha = 0.5f),
+            color = if (selected) Gold else Color.White.copy(0.5f),
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
         )
     }
