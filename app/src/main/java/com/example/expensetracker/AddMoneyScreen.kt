@@ -1,5 +1,3 @@
-
-
 package com.example.expensetracker
 
 import androidx.compose.foundation.background
